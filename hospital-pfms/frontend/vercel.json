@@ -1,28 +1,6 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "mediflow-api": {
-      "root": "hospital-pfms/backend",
-      "framework": "fastapi",
-      "buildCommand": "pip install -r requirements.txt"
-    },
-    "frontend": {
-      "root": "hospital-pfms/frontend",
-      "framework": "vite"
-    }
-  },
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "mediflow-api"
-      }
-    },
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "frontend"
-      }
-    }
+    { "source": "/api/:path*", "destination": "https://mediflow-api-c2ez.onrender.com/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
