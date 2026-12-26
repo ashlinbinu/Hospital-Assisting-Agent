@@ -2,6 +2,7 @@
 
 MediFlow is an operational platform that helps front desk staff and hospital administrators manage patient check-in, triage, queueing, scheduling, and daily reporting in one place. An AI triage layer reads a patient's reported symptoms and assigns an operational urgency score, which a logistics engine then uses to keep the waiting room ordered fairly and in real time. The system does **not** perform medical diagnosis — it is a queue-management and operations tool, not a clinical decision-support system.
 
+Link: https://hospital-assisting-agent-frontend-iota.vercel.app
 ---
 
 ## Table of contents
