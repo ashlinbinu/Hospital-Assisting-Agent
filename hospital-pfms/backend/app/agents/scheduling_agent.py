@@ -1,4 +1,5 @@
 import json
+import os
 from typing import TypedDict, Optional
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import StateGraph, END
@@ -20,7 +21,9 @@ class SchedulingState(TypedDict):
 
 # Change this line inside app/agents/severity_agent.py
 # Update this line inside app/agents/severity_agent.py
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.1)
+llm = ChatGoogleGenerativeAI(
+    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), temperature=0.1
+)
 
 def find_slots_node(state: SchedulingState) -> SchedulingState:
     available_doctors = check_doctor_availability(state["preferred_department"])
@@ -34,7 +37,7 @@ def find_slots_node(state: SchedulingState) -> SchedulingState:
     Pick the best matching doctor. Output strictly a minified JSON object with keys "doctor_id" and "reasoning".
     """
     response = llm.invoke(prompt)
-    clean_content = response.content.replace("```json", "").replace("```", "").strip()
+    clean_content = response.text.replace("```json", "").replace("```", "").strip()
     data = json.loads(clean_content)
     
     return {**state, "recommended_doctor_id": data["doctor_id"], "agent_reasoning": data["reasoning"]}

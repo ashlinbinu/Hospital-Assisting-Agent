@@ -9,6 +9,7 @@ from app.agents.severity_agent import severity_agent
 from app.agents.scheduling_agent import scheduling_agent
 
 # Import our unified models package and database session tools
+from app.auth import require_admin
 from app.database import get_db, engine
 import app.models as models
 import app.schemas as schemas
@@ -138,7 +139,7 @@ def get_hospital_analytics(db: Session = Depends(get_db)):
     return report
 
 
-@app.post("/api/maintenance/archive-previous-day")
+@app.post("/api/maintenance/archive-previous-day", dependencies=[Depends(require_admin)])
 def archive_previous_day_data():
     """Archive previous-day queue records into wait_history and retrain the wait-time model."""
     try:
@@ -151,7 +152,7 @@ def archive_previous_day_data():
         raise HTTPException(status_code=500, detail=f"Maintenance task failed: {str(e)}")
 
 
-@app.post("/api/maintenance/reset-current-patients")
+@app.post("/api/maintenance/reset-current-patients", dependencies=[Depends(require_admin)])
 def reset_current_patient_data(db: Session = Depends(get_db)):
     """Flush current patient, queue, and appointment records so the day starts fresh."""
     try:
@@ -168,7 +169,7 @@ def reset_current_patient_data(db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=f"Reset current patient data failed: {str(e)}")
 
 
-@app.post("/api/maintenance/seed-doctors")
+@app.post("/api/maintenance/seed-doctors", dependencies=[Depends(require_admin)])
 def seed_doctor_records():
     """Seed doctor records into the database if none exist."""
     try:

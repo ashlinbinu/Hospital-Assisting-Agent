@@ -1,4 +1,5 @@
 import json
+import os
 from typing import TypedDict
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.graph import StateGraph, END
@@ -18,7 +19,9 @@ class TriageState(TypedDict):
 # Change this line inside app/agents/severity_agent.py
 
 # Update this line inside app/agents/severity_agent.py
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.1)
+llm = ChatGoogleGenerativeAI(
+    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), temperature=0.1
+)
 
 def analyze_symptoms_node(state: TriageState) -> TriageState:
     prompt = f"""
@@ -36,7 +39,7 @@ def analyze_symptoms_node(state: TriageState) -> TriageState:
     {{"priority_level": "string", "priority_score": int, "emergency_flag": bool}}
     """
     response = llm.invoke(prompt)
-    clean_content = response.content.replace("```json", "").replace("```", "").strip()
+    clean_content = response.text.replace("```json", "").replace("```", "").strip()
     data = json.loads(clean_content)
     
     return {

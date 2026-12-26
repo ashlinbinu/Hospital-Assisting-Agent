@@ -2,8 +2,8 @@ const BASE = '/api';
 
 async function request(path, options = {}) {
   const response = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...options.headers }
   });
   if (!response.ok) {
     let detail = `Request failed (${response.status})`;
@@ -13,7 +13,9 @@ async function request(path, options = {}) {
     } catch {
       // response had no JSON body
     }
-    throw new Error(detail);
+    const error = new Error(detail);
+    error.status = response.status;
+    throw error;
   }
   return response.json();
 }
@@ -67,16 +69,30 @@ export function bookAppointment(payload) {
 }
 
 // ---- Maintenance (admin) ----
+async function adminRequest(path) {
+  const token = sessionStorage.getItem('adminToken') || '';
+  try {
+    return await request(path, { method: 'POST', headers: { 'X-Admin-Token': token } });
+  } catch (err) {
+    if (err.status !== 401) throw err;
+    const entered = window.prompt('Admin password');
+    if (!entered) throw err;
+    const result = await request(path, { method: 'POST', headers: { 'X-Admin-Token': entered } });
+    sessionStorage.setItem('adminToken', entered);
+    return result;
+  }
+}
+
 export function archivePreviousDay() {
-  return request('/maintenance/archive-previous-day', { method: 'POST' });
+  return adminRequest('/maintenance/archive-previous-day');
 }
 
 export function resetCurrentPatients() {
-  return request('/maintenance/reset-current-patients', { method: 'POST' });
+  return adminRequest('/maintenance/reset-current-patients');
 }
 
 export function seedDoctors() {
-  return request('/maintenance/seed-doctors', { method: 'POST' });
+  return adminRequest('/maintenance/seed-doctors');
 }
 
 // ---- Health ----

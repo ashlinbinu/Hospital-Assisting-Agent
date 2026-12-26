@@ -13,7 +13,8 @@ DATABASE_URL = os.getenv(
 )
 
 # Create the engine that interfaces with the actual Postgres server
-engine = create_engine(DATABASE_URL)
+# pool_pre_ping replaces connections dropped while a hosted database was asleep
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 # Create a session factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
